@@ -9,31 +9,110 @@
       integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
       crossorigin="anonymous"
     ></script>
+    <script>
+      $(document).ready(function () {
+        console.log("Document is ready!");
+        // Use jQuery to access the document elements
+        // Syntax: $("selector").action();
+
+        //select the form element with name="form-signin" and listen for the submit event
+        $("form[name='bmi-form']").on("submit", function (event) {
+          // get email value using .val function
+          var height = $("#height").val();
+          console.log(height);
+          var weight = $("#weight").val();
+          console.log(weight);
+          var bmi;
+
+          // BMI calc
+          if (weight == null || height == null) {
+            alert("Cannot calculate BMI as one of the fields was left empty!");
+            //return;
+          } else {
+            bmi = weight / Math.pow(height / 100, 2);
+          }
+
+          // Determine which body type based on BMI
+          var imgUrl, bodyType;
+          console.log(bmi);
+
+          switch (true) {
+            case bmi <= 18.5:
+              imgUrl = "underweight-bmi.png";
+              bodyType = "Under weight";
+              break;
+            case bmi > 18.5 && bmi <= 24.9:
+              imgUrl = "normal-weight-bmi.png";
+              bodyType = "Normal weight";
+              break;
+            case bmi > 24.9 && bmi <= 29.9:
+              imgUrl = "overweight-bmi.png";
+              bodyType = "Overweight";
+              break;
+            case bmi > 29.9:
+              imgUrl = "obese-bmi.png";
+              bodyType = "Obese";
+              break;
+            default:
+              alert("Could not determine BMI/body type.");
+              imgUrl = "";
+              bodyType = "Undetermined";
+              break;
+          }
+
+          // add a div element with id="result" to the body of document
+          $("body").append('<div id="results" style="display:none;"></div>');
+
+          // get div element with id="result" and set the innerHTML using .html
+          $("#results")
+            .html(
+              `
+                    <h2 id="data-heading">Your Results:</h2>
+                    <ul>
+                        <li id="height-li">Height: ${height}</li>
+                        <li id="weight-li">Weight: ${weight}</li>
+                        <li id="bmi-li">BMI: ${bmi}</li>
+                        <li id="body-type-li">Body Type: ${bodyType}</li>
+                        <li id="body-type-li" style="display: flex;">
+                            <img id="body-type-img" src="${imgUrl}" alt="Body type image" />    
+                        </li>
+                    </ul>
+                    <button id="reset" class="btn btn-danger" text-white>Reset</button>`
+            )
+            .addClass("bg-primary text-white p-2 rounded-3")
+            .slideDown();
+
+          // attach a click event handler function
+          $("#reset").on("click", function () {
+            // reset results
+            $("#height-li").text("Height: ");
+            $("#weight-li").text("Weight: ");
+            $("#bmi-li").text("BMI: ");
+            $("#body-type-li").text("Body Type: ");
+            //change image to empty string to show alt message
+            $("#body-type-img").attr("src", "");
+            $("#weight").val("");
+            $("#height").val("");
+          });
+
+          event.preventDefault();
+        });
+      });
+    </script>
   </head>
   <body>
-    <form action="">
+    <form name="bmi-form">
       <div class="form-section">
         <label for="weight">Weight in kilograms</label>
-        <input name="weight" type="number" />
+        <input id="weight" name="weight" type="number" />
       </div>
       <div class="form-section">
-        <label for="height">Height in meters</label>
-        <input name="height" type="number" />
+        <label for="height">Height in centimeters</label>
+        <input id="height" name="height" type="number" />
       </div>
       <div class="form-section">
-        <button type="submit">Calculate</button>
+        <button id="calculate" type="submit">Calculate</button>
       </div>
     </form>
-    <div class="results-section">
-      <div class="results-heading">
-        <h3>Your Results:</h3>
-      </div>
-      <div class="results-info">
-        <p id="results-paragraph"></p>
-      </div>
-      <div class="reset-section">
-        <button type="reset">Reset</button>
-      </div>
-    </div>
   </body>
 </html>
